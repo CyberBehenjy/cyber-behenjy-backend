@@ -1,0 +1,71 @@
+%% MCD du Cybercafé Behenjy
+%% Source : business-rules.md et data-dictionary.csv
+
+erDiagram
+    CYBERCAFE ||--|{ USER : "emploie"
+    CYBERCAFE ||--o{ CLIENT : "accueille"
+    CYBERCAFE ||--o{ IDENTIFICATION_CARD : "possède"
+    CYBERCAFE ||--o{ TARIFF : "définit"
+    USER ||--o{ SESSION : "gère"
+    USER ||--o{ PAYMENT : "enregistre"
+    CLIENT ||--o{ SESSION : "effectue"
+    IDENTIFICATION_CARD ||--o{ SESSION : "identifie"
+    TARIFF ||--o{ SESSION : "tarifie"
+    SESSION ||--o{ PAYMENT : "est réglée par"
+
+    CYBERCAFE {
+        UUID cyber_id PK
+        VARCHAR cyber_name UK
+        DATETIME cyber_created_at
+    }
+
+    USER {
+        UUID user_id PK
+         VARCHAR user_ref UK "unique dans le cyber"
+        VARCHAR user_firstname
+        VARCHAR user_lastname
+        VARCHAR user_email
+        USER_ROLE user_role
+        VARCHAR user_password "mot de passe haché"
+        DATETIME user_created_at
+    }
+
+    CLIENT {
+        UUID client_id PK
+         VARCHAR client_name UK "unique dans le cyber; prénom ou nom d'identification"
+        DATETIME client_created_at
+    }
+
+    IDENTIFICATION_CARD {
+        UUID identification_card_id PK
+         VARCHAR identification_card_code UK "unique dans le cyber"
+    }
+
+    SESSION {
+        UUID session_id PK
+        DATETIME session_start_time
+        DATETIME session_end_time
+         INTEGER session_planned_duration "minutes"
+         SESSION_STATUS session_status "PENDING, ACTIVE, COMPLETED, EXPIRED, CANCELLED"
+         DATETIME session_created_at
+    }
+
+    TARIFF {
+        UUID tariff_id PK
+        DECIMAL tariff_hourly_rate
+        DATETIME tariff_effective_from
+    }
+
+    PAYMENT {
+        UUID payment_id PK
+        DECIMAL payment_amount
+         PAYMENT_MODE payment_mode "CASH dans la version actuelle"
+        DATETIME payment_created_at
+    }
+
+    %% Contraintes métier non exprimables directement en Mermaid:
+    %% - chaque CYBERCAFE emploie exactement un USER avec le rôle MANAGER;
+    %% - chaque USER, CLIENT, IDENTIFICATION_CARD et TARIFF appartient à un seul CYBERCAFE;
+    %% - le CYBERCAFE d'une SESSION est déduit de son USER responsable.
+    %% - une IDENTIFICATION_CARD n'est pas attribuée définitivement à un CLIENT;
+    %%   elle est utilisée par le CLIENT uniquement dans le cadre d'une SESSION.

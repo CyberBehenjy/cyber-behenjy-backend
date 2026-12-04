@@ -1,0 +1,42 @@
+Code,Signification,Type,Taille,Nature (E=entité, C=calculée),Remarque
+cyber_id,identifiant technique du cybercafé,AN,,E,"Identifiant en UUID généré automatiquement"
+cyber_name,nom du cybercafé,A,255,E,Unique
+cyber_created_at,date et heure de création du cybercafé,D,,E,
+user_id,identifiant technique de l'utilisateur,AN,,E,"Identifiant en UUID généré automatiquement"
+user_cyber_id,identifiant du cybercafé de l'utilisateur,AN,,E,FK vers cyber_id
+user_ref,référence pour identifier l'utilisateur,AN,,E,"Unique dans le cyber, Ex: USER-01"
+user_firstname,prénom de l'utilisateur,A,255,E,
+user_lastname,nom de l'utilisateur,A,255,E,
+user_email,adresse e-mail de l'utilisateur,A,255,E,Adresse e-mail valide
+user_role,rôle de l'utilisateur,A,,E,"ENUM (MANAGER, CASHIER)"
+user_password,mot de passe de l'utilisateur,AN,,E,Mot de passe hashé
+user_created_at,date et heure de création de l'utilisateur,D,,E,
+client_id,identifiant technique du client,AN,,E,"Identifiant en UUID généré automatiquement"
+client_cyber_id,identifiant du cybercafé du client,AN,,E,FK vers cyber_id
+client_name,nom d'identification du client,A,255,E,"Unique dans le cyber; en cas de doublon, demander un nom plus distinctif"
+client_created_at,date et heure de création du client,D,,E,
+identification_card_id,identifiant technique de la carte d'accès,AN,,E,"Identifiant en UUID généré automatiquement; la carte n'est pas attribuée définitivement à un client"
+identification_card_cyber_id,identifiant du cybercafé de la carte,AN,,E,FK vers cyber_id
+identification_card_code,code d'identification de la carte,AN,10,E,Unique dans le cyber
+session_id,identifiant technique de la session,AN,,E,"Identifiant en UUID généré automatiquement"
+session_user_id,identifiant de l'utilisateur responsable de la session,AN,,E,FK vers user_id
+session_client_id,identifiant du client concerné par la session,AN,,E,FK vers client_id
+session_identification_card_id,identifiant de la carte utilisée pour la session,AN,,E,"FK vers identification_card_id; l'association avec le client est limitée à cette session"
+session_tariff_id,identifiant du tarif utilisé pour la session,AN,,E,FK vers tariff_id
+session_start_time,date et heure de début de la session de connexion d'un client,D,,E,
+session_end_time,date et heure de fin de la session de connexion d'un client,D,,E,
+session_planned_duration,durée prévue de la session en minutes,N,,E,Obligatoire pour chaque session
+session_status,statut de la session,A,,E,"ENUM (PENDING, ACTIVE, COMPLETED, EXPIRED, CANCELLED)"
+session_payment_status,statut de paiement calculé de la session,A,,C,"ENUM (UNPAID, PARTIALLY_PAID, PAID); calculé à partir des paiements et non stocké"
+session_total_due,montant total dû pour la session,N,,C,"Calculé à partir de la durée facturable et du tarif utilisé; non stocké; arrondi à 100 MGA avec HALF_UP pour déterminer le montant payable"
+session_created_at,date et heure de création de la session,D,,E,
+tariff_id,identifiant technique du tarif,AN,,E,"Identifiant en UUID généré automatiquement"
+tariff_cyber_id,identifiant du cybercafé du tarif,AN,,E,FK vers cyber_id
+tariff_hourly_rate,montant horaire du tarif,N,,E,
+tariff_effective_from,la date et heure de création et application du tarif,D,,E,Le tarif s'applique dès que c'est enregistré
+payment_id,identifiant technique du paiement,AN,,E,"Identifiant en UUID généré automatiquement"
+payment_session_id,identifiant de la session concernée par le paiement,AN,,E,FK vers session_id
+payment_user_id,identifiant de l'utilisateur ayant enregistré le paiement,AN,,E,FK vers user_id
+payment_amount,montant du paiement,N,,E,
+payment_mode,mode de paiement,A,,E,"ENUM (CASH) dans la version actuelle"
+payment_created_at,date et heure du paiement,D,,E,Générée automatiquement par le système
