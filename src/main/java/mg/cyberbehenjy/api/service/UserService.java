@@ -8,6 +8,7 @@ import mg.cyberbehenjy.api.repository.model.JUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -19,6 +20,12 @@ public class UserService {
 
     public User getById(UUID id) {
         return userMapper.toDomain(getOrThrow(id));
+    }
+
+    public List<User> getAll() {
+        return userRepository.findAll().stream()
+                .map(userMapper::toDomain)
+                .toList();
     }
 
     private JUser getOrThrow(UUID id) {

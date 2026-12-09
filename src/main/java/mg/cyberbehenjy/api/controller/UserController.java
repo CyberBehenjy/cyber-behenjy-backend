@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -22,10 +23,25 @@ public class UserController {
     private final UserService userService;
     private final UserMapper userMapper;
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<UserResponse>> getById(@PathVariable("id") UUID id) {
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<UserResponse>>> getAll() {
+        List<UserResponse> users = userService
+                .getAll()
+                .stream()
+                .map(userMapper::toResponse)
+                .toList();
+
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(ApiResponse.success(userMapper.toResponse(userService.getById(id))));
+                .body(ApiResponse.success(users));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<UserResponse>> getById(@PathVariable("id") UUID id) {
+        UserResponse user = userMapper.toResponse(userService.getById(id));
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(user));
     }
 }
