@@ -11,12 +11,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -66,5 +68,35 @@ class UserServiceTest {
         assertEquals("User Not Found: " + userId + ".", exception.getMessage());
         verify(userRepository).findById(userId);
         verify(userMapper, never()).toDomain(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void shouldReturnAllMappedUsers() {
+        JUser firstPersistenceUser = new JUser();
+        JUser secondPersistenceUser = new JUser();
+        User firstMappedUser = User.builder().email("first@test.com").build();
+        User secondMappedUser = User.builder().email("second@test.com").build();
+
+        when(userRepository.findAll()).thenReturn(List.of(firstPersistenceUser, secondPersistenceUser));
+        when(userMapper.toDomain(firstPersistenceUser)).thenReturn(firstMappedUser);
+        when(userMapper.toDomain(secondPersistenceUser)).thenReturn(secondMappedUser);
+
+        List<User> result = userService.getAll();
+
+        assertEquals(List.of(firstMappedUser, secondMappedUser), result);
+        verify(userRepository).findAll();
+        verify(userMapper).toDomain(firstPersistenceUser);
+        verify(userMapper).toDomain(secondPersistenceUser);
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenNoUserExists() {
+        when(userRepository.findAll()).thenReturn(List.of());
+
+        List<User> result = userService.getAll();
+
+        assertEquals(List.of(), result);
+        verify(userRepository).findAll();
+        verify(userMapper, never()).toDomain(any(JUser.class));
     }
 }
